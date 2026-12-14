@@ -1,0 +1,11 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "date": "2026-12-13",
+  "read": 90,
+  "right": 90,
+  "photos": 25,
+  "trusted": 79,
+  "trusted_but_wrong": 0,
+  "bad_sums": 10,
+  "bad_sums_caught": 10
+}

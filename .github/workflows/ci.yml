@@ -1,0 +1,54 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18-alpine
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - run: uv run pytest -q
+        env: { DATABASE_URL: "postgresql://postgres:test@localhost:5432/postgres" }
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t invoice-matching .
+      # The same memory as the free host, with its built-in database.
+      - run: docker run -d --name demo --memory 512m -p 8000:8000 invoice-matching
+      - run: curl -fsS --retry 30 --retry-delay 2 --retry-all-errors localhost:8000/api/health
+      - run: curl -fsS localhost:8000/ | grep -q 'id="root"'
+      - name: Open a demo company and list its invoices
+        run: |
+          curl -fsS -c jar -X POST localhost:8000/api/demo
+          test "$(curl -fsS -b jar localhost:8000/api/invoices | jq length)" = 8
+      - name: Read the words in a photo inside the image
+        run: |
+          docker exec demo python -c "
+          from importlib.resources import files
+          from invoice_matching.pages import open_document
+          d = open_document((files('invoice_matching') / 'samples' / 'saltmarsh-photo.jpg').read_bytes())
+          assert len(d.words) > 20, len(d.words)"

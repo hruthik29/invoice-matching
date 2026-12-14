@@ -1,0 +1,46 @@
+[project]
+name = "invoice-matching"
+version = "0.1.0"
+description = "Checks supplier invoices against what was ordered and delivered, before they are paid"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "psycopg[binary,pool]>=3.2",
+  "python-multipart>=0.0.12",
+  "httpx>=0.27",
+  "pydantic>=2.9",
+  "pdfplumber>=0.11",
+  "pypdfium2>=4.30",
+  "pillow>=11",
+  "rapidfuzz>=3.10",
+  "rapidocr>=3.4",
+  "onnxruntime>=1.20",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "reportlab>=4.2", "python-dateutil>=2.9", "numpy>=2", "pixeltable-pgserver>=0.3"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 120
+[tool.ruff.lint.per-file-ignores]
+"bench/*" = ["E501", "E402"]
+"src/invoice_matching/app.py" = ["E501"]
+"src/invoice_matching/demo.py" = ["E501"]
+"src/invoice_matching/matching.py" = ["E501"]
+"tests/*" = ["E501"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+packages = ["invoice_matching"]
+
+[[tool.mypy.overrides]]
+module = ["pdfplumber.*", "pypdfium2.*", "rapidocr.*", "reportlab.*", "pixeltable_pgserver.*"]
+ignore_missing_imports = true

@@ -1,0 +1,26 @@
+{
+  "name": "Lowtide Restaurants",
+  "approval_limit": 1000,
+  "people": [
+    { "name": "Ana", "email": "ana@example.com", "role": "clerk" },
+    { "name": "Ben", "email": "ben@example.com", "role": "approver" },
+    { "name": "Cleo", "email": "cleo@example.com", "role": "manager" }
+  ],
+  "suppliers": [
+    {
+      "name": "Fernhill Dairy Co-op",
+      "email": "billing@fernhill.example",
+      "bank_account": "4410027781",
+      "orders": [
+        {
+          "number": "PO-2101",
+          "currency": "USD",
+          "shipping": 0,
+          "lines": [
+            { "code": "MK2", "description": "Whole milk 2 L", "quantity": 120, "unit_price": "2.85", "received": 120 }
+          ]
+        }
+      ]
+    }
+  ]
+}

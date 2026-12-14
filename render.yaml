@@ -1,0 +1,11 @@
+# Public demo: sample invoices only, no AI key, and a database that is cleared on every restart.
+services:
+  - type: web
+    name: invoice-matching
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: TRUSTED_PROXY
+        value: "*"
