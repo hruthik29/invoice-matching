@@ -1,4 +1,4 @@
-# invoice-matching
+# Invoice Matching
 
 Checks supplier invoices against what was ordered and what arrived, before anyone pays them.
 
